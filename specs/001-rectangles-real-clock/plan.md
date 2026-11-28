@@ -86,12 +86,12 @@ src/
 │   │   ├── CountdownBar.tsx
 │   │   ├── FallacyOptionsList.tsx
 │   │   ├── RoundResult.tsx
-│   │   ├── RoundScreen.tsx        # composes the above; starts/stops the loop
-│   │   └── RoundScreen.test.tsx   # (plus small tests per component as needed)
+│   │   ├── RoundPage.tsx        # composes the above; starts/stops the loop
+│   │   └── RoundPage.test.tsx   # (plus small tests per component as needed)
 │   ├── Counter.tsx                # DELETE (template, R6)
 │   └── Counter.test.tsx           # DELETE
 └── routes/
-    └── index.tsx                  # EDIT: render <RoundScreen /> instead of Counter
+    └── index.tsx                  # EDIT: render <RoundPage /> instead of Counter
 
 e2e/
 ├── round.spec.ts                  # NEW
@@ -168,7 +168,7 @@ export function startLoop(
 // state: { round: Round }; action: setRound(round). Written only from the loop's update step.
 ```
 
-`RoundScreen` wiring, in words: on mount, create the round and `startLoop` with a frame callback that calls `update(round, now, drainedInputs)` and writes the result to the store. Register the nine label keys with `useHotkeys` from `@tanstack/react-hotkeys` (one definition per `FALLACY_OPTIONS` entry, `requireReset: true` so a held key fires once). Each callback only pushes `{ key: label.key, at: event.timeStamp }` to a local input buffer; it never writes the store. The hook unregisters on unmount. On unmount, stop the loop. Stop the loop once the round has ended.
+`RoundPage` wiring, in words: on mount, create the round and `startLoop` with a frame callback that calls `update(round, now, drainedInputs)` and writes the result to the store. Register the nine label keys with `useHotkeys` from `@tanstack/react-hotkeys` (one definition per `FALLACY_OPTIONS` entry, `requireReset: true` so a held key fires once). Each callback only pushes `{ key: label.key, at: event.timeStamp }` to a local input buffer; it never writes the store. The hook unregisters on unmount. On unmount, stop the loop. Stop the loop once the round has ended.
 
 ## Test cases to write first (proof first)
 
@@ -203,7 +203,7 @@ export function startLoop(
 
 - Initial state holds a running round; `setRound` replaces it.
 
-**`RoundScreen.test.tsx`** (Testing Library + `userEvent`, `vi.useFakeTimers()` or injected scheduler)
+**`RoundPage.test.tsx`** (Testing Library + `userEvent`, `vi.useFakeTimers()` or injected scheduler)
 
 - Renders argument text, a progressbar named "Time remaining", and a list "Fallacies" with nine items.
 - Pressing the correct key shows "Correct" and the answer in the `status` region.

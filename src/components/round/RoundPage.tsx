@@ -11,7 +11,7 @@ import { ROUND_DURATION_MS } from "@/game/config";
 import { useHotkeys } from "@tanstack/react-hotkeys";
 import { startLoop } from "@/game/loop";
 
-const RoundScreen: FC = () => {
+const RoundPage: FC = () => {
   const round = useRoundStore((state) => state.round);
   const setRound = useRoundStore((state) => state.setRound);
   const pressedRef = useRef<KeyInput[]>([]);
@@ -55,4 +55,4 @@ const RoundScreen: FC = () => {
   );
 };
 
-export default RoundScreen;
+export default RoundPage;

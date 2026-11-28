@@ -27,7 +27,7 @@ No open questions in the Technical Context. Each entry records a design decision
 ## R4. Reading keys 1–9 from both the number row and the numpad
 
 - **Decision**: Register keys `1`–`9` with TanStack Hotkeys (`useHotkeys` from `@tanstack/react-hotkeys`), one definition per `FALLACY_OPTIONS` entry, with `requireReset: true`. The callback receives the native `KeyboardEvent`, so the buffered input is `{ key: label.key, at: event.timeStamp }`.
-- **Rationale**: The hotkey `"1"` matches both Digit1 and Numpad1 (Num Lock on), and `requireReset` fires once per press, so held keys don't repeat. Both were verified in jsdom (`fireEvent` and `userEvent.keyboard`) on 2026-11-27. Registration and cleanup come from the hook, so `RoundScreen` has no listener bookkeeping. `update` still drops non-label keys, so `round.ts` stays correct for any `KeyInput`.
+- **Rationale**: The hotkey `"1"` matches both Digit1 and Numpad1 (Num Lock on), and `requireReset` fires once per press, so held keys don't repeat. Both were verified in jsdom (`fireEvent` and `userEvent.keyboard`) on 2026-11-27. Registration and cleanup come from the hook, so `RoundPage` has no listener bookkeeping. `update` still drops non-label keys, so `round.ts` stays correct for any `KeyInput`.
 - **Risk**: the library is beta (0.x); `package.json` constrains it to `^0.27.5`, which for 0.x allows only 0.27 patches. If it breaks, the fallback is a plain `keydown` listener that checks `event.key` and `event.repeat`.
 - **Alternatives considered**: A hand-written `keydown` listener (the previous decision: `event.key` plus an `event.repeat` check), `event.code` (doubles the mapping), and the deprecated `keyCode`.
 

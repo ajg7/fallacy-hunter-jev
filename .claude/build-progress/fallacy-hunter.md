@@ -1,11 +1,44 @@
 # Fallacy Hunter — Progress
 
 **Plan:** docs/build-plan.md
-**Last touched:** 2026-11-27
+**Last touched:** 2026-11-28
 
 ## Phase 1 — One Argument, One Verdict [in progress]
 
-- [>] 1.1 Rectangles and a real clock — sidekick (T001–T013, T016–T023, T026–T030); autopilot for T014/T024 (`RoundScreen.test.tsx`), T015/T025 (`e2e/round.spec.ts`), and the coverage excludes. Gates green 2026-11-27: check 58 tests, 100% coverage; check:server 0; e2e 4/4. **Open:** T031 throttle check, T032 plan checkpoint (predict, then run), T033 manual run, T035 docs. Checkpoint not yet done.
+- [>] 1.1 Rectangles and a real clock — sidekick (T001–T013, T016–T023, T026–T030); autopilot for T014/T024 (`RoundPage.test.tsx`), T015/T025 (`e2e/round.spec.ts`), and the coverage excludes. Gates green 2026-11-27: check 58 tests, 100% coverage; check:server 0; e2e 4/4. **Open:** T032 plan checkpoint (predict, then run), T035 mark done. Checkpoint not yet done.
+  - **T031 throttle check (2026-11-28), passed.** Headless Chromium via Playwright, CDP `Emulation.setCPUThrottlingRate`, no input, time measured from the argument rendering to "Time's up" in the status region (performance.now). Target 8000 ms.
+
+    | Build   | Throttle | Measured fps | Round length | vs 8000 ms |
+    | ------- | -------- | ------------ | ------------ | ---------- |
+    | preview | none     | 60           | 8007 ms      | +7         |
+    | preview | 4×       | 58           | 8001 ms      | +1         |
+    | preview | 6×       | 53           | 8074 ms      | +74        |
+    | preview | 20×      | 5            | 8001 ms      | +1         |
+    | dev     | none     | 58           | 8006 ms      | +6         |
+    | dev     | 4×       | 36           | 7999 ms      | -1         |
+    | dev     | 6×       | 13           | 7954 ms      | -46        |
+    | dev     | 20×      | 2            | 10675 ms     | +2675      |
+
+    SC-002 (±100 ms, normal and ≥30 fps): met in every run at or above 30 fps. SC-003 (<5% = 400 ms between normal and throttled): worst in-spec gap 74 ms (0.9%). The dev 20× run is far outside the spec's 30 fps case: frames there were up to 7.5 s apart, so "Time's up" can only paint on the first frame after the deadline. That's expected for an elapsed-time loop; the clock itself didn't drift.
+
+  - **T033 manual run (2026-11-28), passed 8/8.** Driven with Playwright against `npm run dev`.
+    1. Load: argument "Your argument's wrong because you are stupid!", bar max 8000 and draining (7974 → 7457 over 500 ms), legend 1–9, status empty. Pass.
+    2. Correct key `1`: "Correct", "You chose: Ad hominem", "Answer: Ad hominem". Bar froze (7633 at +100 ms and +1100 ms). Pass.
+    3. Wrong key `2`: "Incorrect", "You chose: Straw man", "Answer: Ad hominem". Bar froze. Pass.
+    4. No input: "Time's up" + answer after 8146 ms wall time (includes load), bar 0. Pass.
+    5. `a`, Space, `0`: status stays empty, bar keeps draining (7444 → 6928). Pass.
+    6. More digits after Correct, Incorrect and Time's up: result text unchanged each time. Pass.
+    7. Tab away 10 s (page frozen via CDP `Page.setWebLifecycleState` with another tab in front): on return, "Time's up", bar 0. Pass.
+    8. Numpad `1` with Num Lock on (CDP key event `key: "1"`, `code: "Numpad1"`, location 3): "Correct", same as the number row. Pass.
+  - **M1.1 checkpoint (T032): the developer does this.** The throwaway change goes in `updateRound` in `src/game/round.ts`, on the line `const remainingMs = Math.max(0, deadline - now);`. Replace it with a fixed per-frame step, e.g. `round.remainingMs - 8000 / 480` (480 frames = 8 s at 60 Hz). The timeout check `now >= deadline` also needs to key off `remainingMs <= 0` for the frame count to drive the ending. Write predictions before running, then revert and re-run quickstart §3.
+
+    | Frame rate           | Predicted length | Actual length |
+    | -------------------- | ---------------- | ------------- |
+    | 60 Hz                |                  |               |
+    | Monitor rate (__ Hz) |                  |               |
+    | 30 fps (capped)      |                  |               |
+    | After revert         |                  |               |
+
 - [ ] 1.2 The Judge speaks (and the round stalls)
 
 ## Scaffolding written by Claude
@@ -15,7 +48,7 @@
 
 - `@tanstack/react-hotkeys@^0.27.5` (beta) installed, user's request — tooling, phase 1
 - `vite.config.ts` coverage excludes `src/lib/api-client.ts`, `src/lib/query-client.ts`, `src/routes/**` (logic-free; routes covered by e2e) — M1.1 autopilot
-- `src/components/round/RoundScreen.test.tsx`, `e2e/round.spec.ts` — M1.1 autopilot, user's choice
+- `src/components/round/RoundPage.test.tsx`, `e2e/round.spec.ts` — M1.1 autopilot, user's choice
 
 ## Findings
 
@@ -24,11 +57,13 @@
 
 ## Deviations from the plan
 
-- M1.1 key input moves from a hand-written `keydown` listener to TanStack Hotkeys (user's choice, 2026-11-27). Amended: build-plan architecture table, research R2/R4, plan.md wiring and RoundScreen test cases, data-model Input event, tasks T014/T021, constitution stack list, CLAUDE.md. Existing tests unchanged (pure modules).
+- M1.1 key input moves from a hand-written `keydown` listener to TanStack Hotkeys (user's choice, 2026-11-27). Amended: build-plan architecture table, research R2/R4, plan.md wiring and RoundPage test cases, data-model Input event, tasks T014/T021, constitution stack list, CLAUDE.md. Existing tests unchanged (pure modules).
+
+- Renames (user's choice, 2026-11-28): the round screen component and its test were renamed to `RoundPage` (`src/components/round/RoundPage.tsx`, `RoundPage.test.tsx`); the stashed client `JudgeService.tsx` becomes `JudgeVerdictPanel` on pop, so it no longer collides with the Nest `JudgeService`.
 
 - Specs move from `docs/specs/M<x.y>.md` to Spec Kit's `specs/NNN-<name>/` (user's choice, 2026-11-18). Progress table and ai-dev-practices §3 amended.
 
 ## Carryover
 
 - Constitution v1.1.0 written (uncommitted). Client gate now green (template deleted, coverage 100%).
-- M1.2 work done early (Jev endpoint `POST /api/judge/fallacy`, `useJudgeFallacy`, `JudgeService`) is parked in `git stash` as "M1.2 judge WIP" (2026-11-27). Restore with `git stash pop` when M1.2 starts; re-add `<JudgeService round={round} />` to `RoundScreen`.
+- M1.2 work done early (Jev endpoint `POST /api/judge/fallacy`, `useJudgeFallacy`, client `JudgeService` component) is parked in `git stash` as "M1.2 judge WIP" (2026-11-27). Restore with `git stash pop` when M1.2 starts; on pop, rename `src/components/round/JudgeService.tsx` to `JudgeVerdictPanel.tsx` (component `JudgeVerdictPanel`) and re-add `<JudgeVerdictPanel round={round} />` to `RoundPage`.

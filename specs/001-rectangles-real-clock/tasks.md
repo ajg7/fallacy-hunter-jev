@@ -30,7 +30,7 @@ Web app. The React client is at the repo root (`src/`, `e2e/`). `server/` is not
 **Purpose**: Clear the template so the new screen and coverage start clean.
 
 - [x] T001 **Developer decision (research R6)**: confirm deleting the template scaffolding. If confirmed, delete `src/components/Counter.tsx`, `src/components/Counter.test.tsx`, `src/stores/counter-store.ts`, `src/stores/counter-store.test.ts`, and `e2e/home.spec.ts`. If not, add each to `coverage.exclude` in `vite.config.ts` with a justifying comment.
-- [x] T002 Replace the `Counter` usage in `src/routes/index.tsx` with a temporary placeholder heading so `npm run check` compiles after T001. US1 replaces it with `RoundScreen`.
+- [x] T002 Replace the `Counter` usage in `src/routes/index.tsx` with a temporary placeholder heading so `npm run check` compiles after T001. US1 replaces it with `RoundPage`.
 
 ---
 
@@ -69,7 +69,7 @@ Web app. The React client is at the repo root (`src/`, `e2e/`). `server/` is not
 ### Tests first
 
 - [x] T013 [P] [US1] Add press cases to `src/game/round.test.ts`: correct key → `ended`/`correct` with `chosenFallacy` set; wrong key → `incorrect` with the wrong label; key 9 on a test argument whose label is `none` → `correct`; non-digit keys (`"a"`, `" "`, `"0"`) are ignored and the round stays `running`; two inputs in one update → only the first counts; `update` at `start + 3000` with no input → `remainingMs` 5000.
-- [x] T014 [P] [US1] Write `src/components/round/RoundScreen.test.tsx`: renders the argument (`getByTestId("argument")`), a progressbar named "Time remaining", and a list named "Fallacies" with nine items in key order; pressing the correct key shows "Correct" and "Answer: …" in `role="status"`; a wrong key shows "Incorrect", "You chose: …" and "Answer: …"; a held key (second `keydown` with `repeat: true`) adds no input. Press keys with `userEvent.keyboard` or `fireEvent.keyDown(document, …)`. Both reach TanStack Hotkeys in jsdom. Per contracts/ui.md.
+- [x] T014 [P] [US1] Write `src/components/round/RoundPage.test.tsx`: renders the argument (`getByTestId("argument")`), a progressbar named "Time remaining", and a list named "Fallacies" with nine items in key order; pressing the correct key shows "Correct" and "Answer: …" in `role="status"`; a wrong key shows "Incorrect", "You chose: …" and "Answer: …"; a held key (second `keydown` with `repeat: true`) adds no input. Press keys with `userEvent.keyboard` or `fireEvent.keyDown(document, …)`. Both reach TanStack Hotkeys in jsdom. Per contracts/ui.md.
 - [x] T015 [P] [US1] Write `e2e/round.spec.ts` (with `page.clock.install()` before `goto`): the page shows argument, bar and legend; pressing the correct digit → "Correct"; `Numpad` digit works like the number row.
 
 ### Implementation
@@ -79,8 +79,8 @@ Web app. The React client is at the repo root (`src/`, `e2e/`). `server/` is not
 - [x] T018 [P] [US1] Create `src/components/round/FallacyOptionsList.tsx`: an `aria-label="Fallacies"` list rendered from `FALLACY_OPTIONS` (contracts/ui.md "Key legend").
 - [x] T019 [P] [US1] Create `src/components/round/CountdownBar.tsx`: a `role="progressbar"` named "Time remaining" with `aria-valuemin`, `aria-valuemax`, `aria-valuenow` and a width of remaining / duration (contracts/ui.md "Countdown bar"; data-model.md `Round.remainingMs`, `Round.durationMs`).
 - [x] T020 [P] [US1] Create `src/components/round/RoundResult.tsx`: a `role="status"` region, empty while running; when ended, it shows the outcome text, "You chose: …" when there is a `chosenFallacy`, and "Answer: …" (contracts/ui.md "Result").
-- [x] T021 [US1] Create `src/components/round/RoundScreen.tsx`: compose T017–T020 from the store. On mount, reset the store's round and `startLoop` with a frame callback that drains the buffer into `update` and writes the result with `setRound`. Register keys `1`–`9` with `useHotkeys` from `@tanstack/react-hotkeys` (`requireReset: true`); each callback only buffers `{ key: label.key, at: event.timeStamp }` (research R4). Stop the loop when the round ends. On unmount, stop the loop (the hook unregisters itself). Depends on T011, T012, T016–T020. Makes T014 pass.
-- [x] T022 [US1] Render `<RoundScreen />` in `src/routes/index.tsx` in place of the T002 placeholder. Makes T015 pass.
+- [x] T021 [US1] Create `src/components/round/RoundPage.tsx`: compose T017–T020 from the store. On mount, reset the store's round and `startLoop` with a frame callback that drains the buffer into `update` and writes the result with `setRound`. Register keys `1`–`9` with `useHotkeys` from `@tanstack/react-hotkeys` (`requireReset: true`); each callback only buffers `{ key: label.key, at: event.timeStamp }` (research R4). Stop the loop when the round ends. On unmount, stop the loop (the hook unregisters itself). Depends on T011, T012, T016–T020. Makes T014 pass.
+- [x] T022 [US1] Render `<RoundPage />` in `src/routes/index.tsx` in place of the T002 placeholder. Makes T015 pass.
 
 **Checkpoint**: US1 works in `npm run dev` and its tests pass. The bar drains, but nothing happens yet when it empties.
 
@@ -95,7 +95,7 @@ Web app. The React client is at the repo root (`src/`, `e2e/`). `server/` is not
 ### Tests first
 
 - [x] T023 [P] [US2] Add timeout cases to `src/game/round.test.ts`: no input, `update` at `start + 8000` → `ended`/`timeout`, `remainingMs` 0, `chosenFallacy` `null`; a single `update` at `start + 20000` → `timeout` and `remainingMs` 0, not negative; `update` on an ended round with new inputs returns an unchanged round.
-- [x] T024 [P] [US2] Add to `src/components/round/RoundScreen.test.tsx`: advancing time 8 s shows "Time's up" and "Answer: …"; pressing a digit after the end leaves the result unchanged; after unmount, no frame is requested.
+- [x] T024 [P] [US2] Add to `src/components/round/RoundPage.test.tsx`: advancing time 8 s shows "Time's up" and "Answer: …"; pressing a digit after the end leaves the result unchanged; after unmount, no frame is requested.
 - [x] T025 [P] [US2] Add to `e2e/round.spec.ts`: `page.clock.runFor(8000)` → "Time's up"; a later digit press doesn't change it.
 
 ### Implementation
@@ -121,7 +121,7 @@ Web app. The React client is at the repo root (`src/`, `e2e/`). `server/` is not
 ### Implementation
 
 - [x] T030 [US3] Adjust `update` in `src/game/round.ts` so presses are judged by `at` against `startedAt + durationMs` and inputs are drained before the timeout check. Make no changes if T028 and T029 already pass. Seeing them pass without a change is the proof that the earlier design was frame-rate independent.
-- [ ] T031 [US3] Run the manual throttle check (quickstart.md §3) and record both round lengths in `.claude/build-progress/fallacy-hunter.md`.
+- [x] T031 [US3] Run the manual throttle check (quickstart.md §3) and record both round lengths in `.claude/build-progress/fallacy-hunter.md`.
 
 **Checkpoint**: All three stories pass.
 
@@ -130,7 +130,7 @@ Web app. The React client is at the repo root (`src/`, `e2e/`). `server/` is not
 ## Phase 6: Polish & the Milestone Checkpoint
 
 - [ ] T032 **Plan checkpoint (predict, then run)**, per quickstart.md §4 and build-plan M1.1: on a throwaway change, make the countdown tick a fixed amount per frame; write predictions for 60 Hz, your monitor's rate, and 30 fps in `.claude/build-progress/fallacy-hunter.md`; run each; record the actual results; revert.
-- [ ] T033 Do the quickstart.md §2 manual run (every row) in `npm run dev`.
+- [x] T033 Do the quickstart.md §2 manual run (every row) in `npm run dev`.
 - [x] T034 Run the gate: `npm run check`, `npm run check:server`, `npm run test:e2e`. All must exit 0 and coverage must be ≥ 85% on every metric. Claude reviews the code (Principle II) and the output is shown.
 - [ ] T035 [P] Update `CLAUDE.md` (drop the "template scaffolding" line if T001 deleted it) and mark M1.1 done in the `docs/build-plan.md` progress table and `.claude/build-progress/fallacy-hunter.md`.
 
@@ -143,14 +143,14 @@ Web app. The React client is at the repo root (`src/`, `e2e/`). `server/` is not
 - **Setup (Phase 1)**: none. T001 needs the developer's decision.
 - **Foundational (Phase 2)**: after Setup. Blocks every story.
 - **US1 (Phase 3)**: after Foundational.
-- **US2 (Phase 4)**: after Foundational. Its screen and e2e tests reuse `RoundScreen` from US1 (T021), so in practice it comes after US1. Its `round.ts` work (T023, T026) does not need US1.
+- **US2 (Phase 4)**: after Foundational. Its screen and e2e tests reuse `RoundPage` from US1 (T021), so in practice it comes after US1. Its `round.ts` work (T023, T026) does not need US1.
 - **US3 (Phase 5)**: after US1 and US2, because it tests the press and timeout paths together.
 - **Polish (Phase 6)**: after all stories.
 
 ### Within Each Story
 
 - Write tests, run them, and see them fail before implementing (Principle IV).
-- `round.ts` logic before components. Components before `RoundScreen`. `RoundScreen` before the route.
+- `round.ts` logic before components. Components before `RoundPage`. `RoundPage` before the route.
 
 ### Parallel Opportunities
 
@@ -166,7 +166,7 @@ Web app. The React client is at the repo root (`src/`, `e2e/`). `server/` is not
 ```text
 # Tests first, together:
 T013 press cases in src/game/round.test.ts
-T014 src/components/round/RoundScreen.test.tsx
+T014 src/components/round/RoundPage.test.tsx
 T015 e2e/round.spec.ts
 
 # Then the four presentational components, together:

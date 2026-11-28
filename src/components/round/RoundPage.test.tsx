@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ARGUMENT } from "@/game/argument";
 import { ROUND_DURATION_MS } from "@/game/config";
 import { FALLACY_OPTIONS } from "@/game/fallacies";
-import RoundScreen from "./RoundScreen";
+import RoundPage from "./RoundPage";
 
 const FRAME_MS = 16;
 
@@ -50,9 +50,9 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe("RoundScreen", () => {
+describe("RoundPage", () => {
   it("renders the argument, the countdown bar and the legend in key order", () => {
-    render(<RoundScreen />);
+    render(<RoundPage />);
 
     expect(screen.getByTestId("argument")).toHaveTextContent(ARGUMENT.text);
 
@@ -70,7 +70,7 @@ describe("RoundScreen", () => {
   });
 
   it("drains the bar on elapsed time", () => {
-    render(<RoundScreen />);
+    render(<RoundPage />);
     advance(3000);
 
     const bar = screen.getByRole("progressbar", { name: "Time remaining" });
@@ -82,7 +82,7 @@ describe("RoundScreen", () => {
   });
 
   it("shows Correct and the answer when the correct key is pressed", () => {
-    render(<RoundScreen />);
+    render(<RoundPage />);
     advance(500);
     press(correctKey);
     advance(FRAME_MS);
@@ -94,7 +94,7 @@ describe("RoundScreen", () => {
   });
 
   it("shows Incorrect, the choice and the answer when a wrong key is pressed", () => {
-    render(<RoundScreen />);
+    render(<RoundPage />);
     advance(500);
     press(wrongKey);
     advance(FRAME_MS);
@@ -109,7 +109,7 @@ describe("RoundScreen", () => {
   });
 
   it("keeps the first press's result while the key is held", () => {
-    render(<RoundScreen />);
+    render(<RoundPage />);
     advance(500);
     act(() => {
       fireEvent.keyDown(document, { key: wrongKey, code: `Digit${wrongKey}` });
@@ -133,7 +133,7 @@ describe("RoundScreen", () => {
   });
 
   it("ignores non-fallacy keys", () => {
-    render(<RoundScreen />);
+    render(<RoundPage />);
     press("a");
     press("0");
     advance(FRAME_MS * 3);
@@ -142,7 +142,7 @@ describe("RoundScreen", () => {
   });
 
   it("shows Time's up and the answer after the duration with no press", () => {
-    render(<RoundScreen />);
+    render(<RoundPage />);
     advance(ROUND_DURATION_MS + FRAME_MS);
 
     expect(status()).toHaveTextContent("Time's up");
@@ -153,7 +153,7 @@ describe("RoundScreen", () => {
   });
 
   it("ignores presses after the round ends", () => {
-    render(<RoundScreen />);
+    render(<RoundPage />);
     advance(ROUND_DURATION_MS + FRAME_MS);
     press(correctKey);
     advance(FRAME_MS * 3);
@@ -163,7 +163,7 @@ describe("RoundScreen", () => {
   });
 
   it("requests no frame after unmount", () => {
-    const { unmount } = render(<RoundScreen />);
+    const { unmount } = render(<RoundPage />);
     advance(FRAME_MS);
     unmount();
     const request = vi.spyOn(window, "requestAnimationFrame");
