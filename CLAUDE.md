@@ -34,9 +34,9 @@ Backend (`server/`, its own `package.json`; run `npm --prefix server install` on
 - **Two packages.** The React client is at the root (`src/`) and the NestJS API is in `server/`. They have separate deps, lint (ESLint vs oxlint), and test configs. Both are ESM, so server imports use `.js` suffixes.
 - **Jev runs only on the server.** `@typesafe-ai/sdk` is a server dependency. `TYPESAFE_API_KEY` lives in `server/.env`, loaded by `process.loadEnvFile()` in `server/src/main.ts`. Never give it a `VITE_` prefix and never import the SDK in `src/`. The client reaches Jev only through `/api/...`.
 - **Client HTTP** goes through `src/lib/api-client.ts` (Axios, base `VITE_API_URL ?? "/api"`). Server state uses TanStack Query (`src/lib/query-client.ts`), and client/game state uses Zustand stores in `src/stores/`.
+- **Keyboard input** uses TanStack Hotkeys (`@tanstack/react-hotkeys`, beta). Hotkey callbacks only buffer `{ key, at: event.timeStamp }` for the loop to drain. They never write a store directly.
 - **Routing** is file-based TanStack Router in `src/routes/`. `src/routeTree.gen.ts` is generated, so don't edit it. The router context carries `queryClient`.
 - **Game-architecture mapping** (from the plan): the game loop is time-based on `requestAnimationFrame`, not frame-counted. Jev verdicts come back asynchronously and pass through a client-side event queue that the loop drains, tagged by request so stale verdicts get dropped. Round flow is an explicit state machine. Fallacies are data (Type Object). Player actions and Jev answers are logged as commands for replay. Scoring is a pure function of saved Jev answers plus thresholds from config.
-- The current `Counter` component and `counter-store` are template scaffolding.
 
 ## Conventions
 

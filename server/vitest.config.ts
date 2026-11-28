@@ -8,5 +8,13 @@ export default defineConfig({
     globals: true,
     root: "./",
     include: ["**/*.spec.ts"],
+    // Constitution Principle IV: at least 85% on every metric. Exclusions are the
+    // bootstrap entry point and Nest module wiring.
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.ts"],
+      exclude: ["src/**/*.spec.ts", "src/main.ts", "src/**/*.module.ts"],
+      thresholds: { lines: 85, branches: 85, functions: 85, statements: 85 },
+    },
   },
 });

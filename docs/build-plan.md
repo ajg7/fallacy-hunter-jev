@@ -21,6 +21,7 @@ Race the clock labeling short arguments by their fallacy before the Judge (Jev) 
 | Jev called directly from the game                | **Jev is called only from Nest** (`/api/judge/...`). The key stays server-side, so the plan's "would need a proxy" problem is solved by default. One `JudgeService` owns the provider.                    |
 | Jev on a worker thread, answers via queue        | No threads. The **browser `fetch` is already async**, so the hazard becomes _promise callbacks mutating state_. Verdicts are pushed as tagged events onto a client queue that the loop drains each frame. |
 | Game Loop                                        | A `requestAnimationFrame` loop using `performance.now()` deltas, in a plain-TS module outside React. React (or a canvas) renders from a Zustand store.                                                    |
+| Keyboard input                                   | **TanStack Hotkeys** (`@tanstack/react-hotkeys`, beta). Hotkey callbacks only push timestamped inputs onto a buffer that the loop's update drains. They never write game state.                           |
 | Hand-written, hand-labeled deck                  | Unchanged: data files, your labels are the answer key.                                                                                                                                                    |
 | Scoring is a pure function; thresholds in config | Unchanged: `scoring.ts` pure function plus a thresholds config file.                                                                                                                                      |
 | Beat the Judge rule                              | Unchanged: points for agreeing with a confident Judge, a bonus for being right (per your key) when Jev is wrong or unsure, and a failed call means "Judge absent" with no penalty.                        |
@@ -41,7 +42,7 @@ One argument wrapped in a box, a countdown bar, and keys 1–9 mapped to eight f
 
 ### M1.2 — The Judge speaks (and the round stalls)
 
-First Jev request, in a Nest `JudgeService` behind `POST /api/judge/label`. The state holds the argument plus every fallacy definition in prose, and one **Choice** question offers the eight fallacies plus an explicit "none." Show the winner, the full probability spread, and the confidence. Naively, `await` the verdict _inside the round flow_: input and countdown wait until it returns.
+First Jev request, in a Nest `JudgeService` behind `POST /api/judge/fallacy`. The state holds the argument plus every fallacy definition in prose, and one **Choice** question offers the eight fallacies plus an explicit "none." Show the winner, the full probability spread, and the confidence. Naively, `await` the verdict _inside the round flow_: input and countdown wait until it returns.
 
 - **Wall:** The round stalls for the length of every call. The browser doesn't freeze the way Pygame would, but the _game_ does. Log the longest stall.
 - **Concept:** The shape of a Jev request (state, instructions, criteria), and why "none" must be an option.
@@ -157,6 +158,6 @@ Duel mode · LLM-written explanations · generated arguments · pulling real pos
 
 ## Progress
 
-| Milestone | Spec                 | Status |
-| --------- | -------------------- | ------ |
-| M1.1      | `specs/` (Spec Kit)  | spec   |
+| Milestone | Spec                | Status |
+| --------- | ------------------- | ------ |
+| M1.1      | `specs/` (Spec Kit) | spec   |

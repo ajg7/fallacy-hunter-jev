@@ -24,5 +24,23 @@ export default defineConfig({
     setupFiles: ["./src/test/setup.ts"],
     include: ["src/**/*.test.{ts,tsx}"],
     css: true,
+    // Constitution Principle IV: at least 85% on every metric. Exclusions are generated files,
+    // entry points, shadcn primitives, logic-free config singletons, and routes (covered by e2e).
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: [
+        "src/**/*.test.{ts,tsx}",
+        "src/test/**",
+        "src/routeTree.gen.ts",
+        "src/main.tsx",
+        "src/components/ui/**",
+        "src/lib/api-client.ts",
+        "src/lib/query-client.ts",
+        "src/routes/**",
+        "src/**/*.d.ts",
+      ],
+      thresholds: { lines: 85, branches: 85, functions: 85, statements: 85 },
+    },
   },
 });

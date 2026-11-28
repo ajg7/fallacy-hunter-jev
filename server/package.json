@@ -17,11 +17,11 @@
     "lint": "oxlint --type-aware src/ test/",
     "test": "vitest run --passWithNoTests",
     "test:watch": "vitest",
-    "test:cov": "vitest run --coverage",
+    "test:cov": "vitest run --coverage --passWithNoTests",
     "test:debug": "vitest --inspect-brk --no-file-parallelism",
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts --passWithNoTests",
     "typecheck": "tsc --noEmit",
-    "check": "npm run typecheck && npm run lint && npm run format:check && npm test && npm run test:e2e",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm run test:cov && npm run test:e2e",
     "format:check": "prettier --check --no-error-on-unmatched-pattern \"src/**/*.ts\" \"test/**/*.ts\""
   },
   "dependencies": {
