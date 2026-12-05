@@ -99,7 +99,7 @@ describe("updateRound: timeout", () => {
   });
 
   it("clamps remainingMs to 0 on one updateRound far past the deadline", () => {
-    const round = updateRound(newRound(), START + 20000, []);
+    const round = updateRound(newRound(), START + 20_000, []);
     expect(round.outcome).toBe("timeout");
     expect(round.remainingMs).toBe(0);
   });
@@ -115,17 +115,17 @@ describe("updateRound: timeout", () => {
   });
 });
 
-describe("updateRound: frame-rate independence", () => {
-  const firstEndedAt = (stepMs: number): number => {
-    let round = newRound();
-    let now = START;
-    while (round.status === "running") {
-      now += stepMs;
-      round = updateRound(round, now, []);
-    }
-    return now - START;
-  };
+const firstEndedAt = (stepMs: number): number => {
+  let round = newRound();
+  let now = START;
+  while (round.status === "running") {
+    now += stepMs;
+    round = updateRound(round, now, []);
+  }
+  return now - START;
+};
 
+describe("updateRound: frame-rate independence", () => {
   const steps = [6.94, 16.67, 33.33];
 
   it.each(steps)(

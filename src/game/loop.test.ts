@@ -19,11 +19,15 @@ const createFakeScheduler = () => {
   const fire = (now: number) => {
     const callbacks = [...pending.values()];
     pending.clear();
-    callbacks.forEach((callback) => callback(now));
+    for (const callback of callbacks) {
+      callback(now);
+    }
   };
 
   return { scheduler, fire, pendingCount: () => pending.size };
 };
+
+const doNothing = () => {};
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -81,7 +85,7 @@ describe("startLoop", () => {
 
   it("requests no further frame when stopped from inside onFrame", () => {
     const { scheduler, fire, pendingCount } = createFakeScheduler();
-    let stop = () => {};
+    let stop = doNothing;
     const onFrame = vi.fn(() => stop());
 
     stop = startLoop(onFrame, scheduler);

@@ -1,0 +1,59 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "react", "oxc"],
+  "categories": {
+    "correctness": "error"
+  },
+  "env": {
+    "browser": true,
+    "es2024": true
+  },
+  "ignorePatterns": [
+    "dist",
+    "coverage",
+    "playwright-report",
+    "test-results",
+    "server/**",
+    "src/routeTree.gen.ts"
+  ],
+  "rules": {
+    "no-nested-ternary": "error",
+    "no-unneeded-ternary": ["error", { "defaultAssignment": false }],
+    "typescript/no-explicit-any": "error",
+    "unicorn/no-array-for-each": "error",
+    "unicorn/numeric-separators-style": "error",
+    "unicorn/consistent-function-scoping": "error",
+    "typescript/no-non-null-assertion": "error",
+    "no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "@typesafe-ai/sdk",
+            "message": "Jev stays on the server. Call /api instead."
+          }
+        ],
+        "patterns": [
+          {
+            "group": ["@typesafe-ai/*"],
+            "message": "Jev stays on the server. Call /api instead."
+          }
+        ]
+      }
+    ],
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "warn",
+    "react/only-export-components": ["warn", { "allowConstantExport": true }],
+    "unicorn/filename-case": [
+      "error",
+      { "cases": { "kebabCase": true, "pascalCase": true } }
+    ],
+    "unicorn/no-null": "off"
+  },
+  "overrides": [
+    {
+      "files": ["src/routes/**/*.tsx", "src/components/ui/**/*.tsx"],
+      "rules": { "react/only-export-components": "off" }
+    }
+  ]
+}
