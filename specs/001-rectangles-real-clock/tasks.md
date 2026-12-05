@@ -129,10 +129,10 @@ Web app. The React client is at the repo root (`src/`, `e2e/`). `server/` is not
 
 ## Phase 6: Polish & the Milestone Checkpoint
 
-- [ ] T032 **Plan checkpoint (predict, then run)**, per quickstart.md §4 and build-plan M1.1: on a throwaway change, make the countdown tick a fixed amount per frame; write predictions for 60 Hz, your monitor's rate, and 30 fps in `.claude/build-progress/fallacy-hunter.md`; run each; record the actual results; revert.
+- [x] T032 **Plan checkpoint (predict, then run)**, per quickstart.md §4 and build-plan M1.1: on a throwaway change, make the countdown tick a fixed amount per frame; write predictions for 60 Hz, your monitor's rate, and 30 fps in `.claude/build-progress/fallacy-hunter.md`; run each; record the actual results; revert.
 - [x] T033 Do the quickstart.md §2 manual run (every row) in `npm run dev`.
 - [x] T034 Run the gate: `npm run check`, `npm run check:server`, `npm run test:e2e`. All must exit 0 and coverage must be ≥ 85% on every metric. Claude reviews the code (Principle II) and the output is shown.
-- [ ] T035 [P] Update `CLAUDE.md` (drop the "template scaffolding" line if T001 deleted it) and mark M1.1 done in the `docs/build-plan.md` progress table and `.claude/build-progress/fallacy-hunter.md`.
+- [x] T035 [P] Update `CLAUDE.md` (drop the "template scaffolding" line if T001 deleted it) and mark M1.1 done in the `docs/build-plan.md` progress table and `.claude/build-progress/fallacy-hunter.md`.
 
 ---
 

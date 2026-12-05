@@ -5,7 +5,7 @@
 
 ## Phase 1 — One Argument, One Verdict [in progress]
 
-- [>] 1.1 Rectangles and a real clock — sidekick (T001–T013, T016–T023, T026–T030); autopilot for T014/T024 (`RoundPage.test.tsx`), T015/T025 (`e2e/round.spec.ts`), and the coverage excludes. Gates green 2026-11-27: check 58 tests, 100% coverage; check:server 0; e2e 4/4. **Open:** T032 plan checkpoint (predict, then run), T035 mark done. Checkpoint not yet done.
+- [x] 1.1 Rectangles and a real clock — sidekick (T001–T013, T016–T023, T026–T030); autopilot for T014/T024 (`RoundPage.test.tsx`), T015/T025 (`e2e/round.spec.ts`), and the coverage excludes. Gates green 2026-11-27: check 58 tests, 100% coverage; check:server 0; e2e 4/4. T032 checkpoint and T035 done 2026-12-05.
   - **T031 throttle check (2026-11-28), passed.** Headless Chromium via Playwright, CDP `Emulation.setCPUThrottlingRate`, no input, time measured from the argument rendering to "Time's up" in the status region (performance.now). Target 8000 ms.
 
     | Build   | Throttle | Measured fps | Round length | vs 8000 ms |
@@ -30,14 +30,20 @@
     6. More digits after Correct, Incorrect and Time's up: result text unchanged each time. Pass.
     7. Tab away 10 s (page frozen via CDP `Page.setWebLifecycleState` with another tab in front): on return, "Time's up", bar 0. Pass.
     8. Numpad `1` with Num Lock on (CDP key event `key: "1"`, `code: "Numpad1"`, location 3): "Correct", same as the number row. Pass.
-  - **M1.1 checkpoint (T032): the developer does this.** The throwaway change goes in `updateRound` in `src/game/round.ts`, on the line `const remainingMs = Math.max(0, deadline - now);`. Replace it with a fixed per-frame step, e.g. `round.remainingMs - 8000 / 480` (480 frames = 8 s at 60 Hz). The timeout check `now >= deadline` also needs to key off `remainingMs <= 0` for the frame count to drive the ending. Write predictions before running, then revert and re-run quickstart §3.
+  - **M1.1 checkpoint (T032), done 2026-12-05.** Run by Claude at the developer's request: headless Chromium, `npm run dev`, throwaway fixed step `round.remainingMs - 8000 / 480` in `updateRound` (timeout keyed to `remainingMs <= 0`), reverted afterward. Predictions were written before the first run. Headless Chromium locks rAF at 60 Hz, so 144 and 30 were simulated with a timer shim, which on Windows undershot its nominal rates.
 
-    | Frame rate           | Predicted length | Actual length |
-    | -------------------- | ---------------- | ------------- |
-    | 60 Hz                |                  |               |
-    | Monitor rate (__ Hz) |                  |               |
-    | 30 fps (capped)      |                  |               |
-    | After revert         |                  |               |
+    | Frame rate               | Predicted | Actual (fps measured) | Frames |
+    | ------------------------ | --------- | --------------------- | ------ |
+    | 60 Hz (native)           | 8.0 s     | 8.17 s (58.8 fps)     | 480    |
+    | 144 Hz target (shim)     | 3.3 s     | 4.44 s (108.4 fps)    | 481    |
+    | 30 fps target (shim)     | 16 s      | 18.03 s (26.7 fps)    | 481    |
+    | After revert, native     | 8.0 s     | 7.96 s (58.3 fps)     | 464    |
+    | After revert, 144 target | 8.0 s     | 7.96 s (139.8 fps)    | 1112   |
+    | After revert, 30 target  | 8.0 s     | 7.99 s (27.7 fps)     | 221    |
+
+    The model held: a fixed step takes exactly 480 frames at any rate, so length = 480 / actual fps (4.44 s at 108 fps, 18.0 s at 26.7 fps). My absolute predictions for 144 and 30 missed only because the shim didn't reach those rates, not because the model was wrong. After the revert the round is about 8 s at every rate (within 45 ms), with frame counts from 221 to 1112.
+
+- [x] 1.1 done (T035).
 
 - [ ] 1.2 The Judge speaks (and the round stalls)
 

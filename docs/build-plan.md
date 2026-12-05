@@ -158,6 +158,6 @@ Duel mode · LLM-written explanations · generated arguments · pulling real pos
 
 ## Progress
 
-| Milestone | Spec                | Status |
-| --------- | ------------------- | ------ |
-| M1.1      | `specs/` (Spec Kit) | spec   |
+| Milestone | Spec                               | Status |
+| --------- | ---------------------------------- | ------ |
+| M1.1      | `specs/001-rectangles-real-clock/` | done   |

@@ -1,6 +1,6 @@
 # Implementation Plan: Rectangles and a Real Clock (M1.1)
 
-**Branch**: `001-rectangles-real-clock` (Spec Kit feature id; work is currently on `main`) | **Date**: 2026-11-18 | **Spec**: [spec.md](spec.md)
+**Branch**: `001-rectangles-real-clock` (Spec Kit feature id; work landed on `main`) | **Date**: 2026-11-18 | **Spec**: [spec.md](spec.md)
 
 **Input**: Feature specification from `/specs/001-rectangles-real-clock/spec.md`
 
@@ -34,14 +34,14 @@ One hard-coded argument in a box, an 8-second countdown bar, and keys 1–9 mapp
 
 _GATE: Must pass before Phase 0 research. Re-check after Phase 1 design._
 
-| Principle                          | Check                                                                                                                                                                                                 | Status                         |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| I. Developer directs               | Both open decisions (fallacy list, duration) were the developer's answers. Template deletion (R6) is **proposed**, awaiting the developer's confirmation.                                             | PASS (pending R6 confirmation) |
-| II. Human-authored features        | The plan gives files, signatures, and test cases only. Claude writes no feature code or tests.                                                                                                        | PASS                           |
-| III. Readable, low-load code       | One purpose per module (`round.ts` logic, `loop.ts` timing, `fallacies.ts` data, components render). Strict TS, no new lint exemptions. Store, components, and routes follow the existing boundaries. | PASS                           |
-| IV. 85% coverage, proof first      | Pure core and injectable scheduler make all branches unit-testable. The test list below is written before the code. Template deletion removes the current coverage failure.                           | PASS                           |
-| V. Jev on the server               | No Jev, no SDK import, no network.                                                                                                                                                                    | PASS (N/A)                     |
-| VI. Responsive, deterministic core | Elapsed-time countdown in a rAF loop. Input is buffered and drained in update, which is the sole state writer.                                                                                        | PASS                           |
+| Principle                          | Check                                                                                                                                                                                                 | Status     |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| I. Developer directs               | Both open decisions (fallacy list, duration) were the developer's answers. Template deletion (R6) was confirmed by the developer.                                                                     | PASS       |
+| II. Human-authored features        | The plan gives files, signatures, and test cases only. Claude writes no feature code or tests.                                                                                                        | PASS       |
+| III. Readable, low-load code       | One purpose per module (`round.ts` logic, `loop.ts` timing, `fallacies.ts` data, components render). Strict TS, no new lint exemptions. Store, components, and routes follow the existing boundaries. | PASS       |
+| IV. 85% coverage, proof first      | Pure core and injectable scheduler make all branches unit-testable. The test list below is written before the code. Template deletion removes the current coverage failure.                           | PASS       |
+| V. Jev on the server               | No Jev, no SDK import, no network.                                                                                                                                                                    | PASS (N/A) |
+| VI. Responsive, deterministic core | Elapsed-time countdown in a rAF loop. Input is buffered and drained in update, which is the sole state writer.                                                                                        | PASS       |
 
 **Post-design re-check (after Phase 1)**: still PASS. The data model and UI contract add no state writers beyond `update`, and no dependencies.
 
@@ -59,7 +59,7 @@ specs/001-rectangles-real-clock/
 │   └── ui.md            # Phase 1: screen elements, roles, keyboard behavior
 ├── checklists/
 │   └── requirements.md  # Spec quality checklist
-└── tasks.md             # Phase 2 (/speckit-tasks), not created yet
+└── tasks.md             # Phase 2 (/speckit-tasks)
 ```
 
 ### Source Code (repository root)
@@ -224,9 +224,9 @@ export function startLoop(
 
 Per the constitution's Definition of Done and [quickstart.md](quickstart.md): `npm run check`, `npm run check:server`, and `npm run test:e2e` all green with output shown; coverage ≥ 85% on every metric; the manual run and throttle check pass; the build plan's checkpoint (predict, then run the frame-counted version) recorded in the progress file.
 
-## Open item for the developer
+## Resolved decision
 
-- **R6 — delete the template scaffolding** (`Counter`, `counter-store`, their tests, `e2e/home.spec.ts`)? Recommended: yes. It's replaced by the round screen and it's the cause of the current coverage failure. The alternative is to keep it and add a justified coverage exclusion.
+- **R6 — delete the template scaffolding**: confirmed and done (T001). `Counter`, `counter-store`, their tests, and `e2e/home.spec.ts` are deleted.
 
 ## Complexity Tracking
 
